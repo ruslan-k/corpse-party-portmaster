@@ -1,0 +1,40 @@
+{
+  "version": 4,
+  "name": "corpseparty.zip",
+  "items": [
+    "Corpse Party.sh",
+    "corpseparty"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Corpse Party (2021)",
+    "porter": [
+      "ruslan-k"
+    ],
+    "desc": "Explore the haunted halls of Heavenly Host Elementary School in this enhanced horror adventure. Native ARM64 port via portmaster-unity (Unity 2020.3 Mono + OpenGL ES 3.00) supporting both 16:9 handhelds (Anbernic RG Vita PRO / ROCKNIX) and 4:3 1 GB handhelds (R36S / Arch-R).",
+    "desc_md": null,
+    "inst": "Build from your GOG Windows copy of Corpse Party (2021) using build.sh and copy Corpse Party.sh + corpseparty/ to your ports directory.",
+    "inst_md": null,
+    "genres": [
+      "adventure",
+      "rpg"
+    ],
+    "image": "screenshot.jpg",
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "store": [
+      {
+        "name": "GOG",
+        "gameurl": "https://www.gog.com/en/game/corpse_party_2021",
+        "developerurl": "https://www.xseedgames.com/"
+      }
+    ],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.30"
+  }
+}

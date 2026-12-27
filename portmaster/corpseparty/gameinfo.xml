@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Corpse Party.sh</path>
+    <name>Corpse Party (2021)</name>
+    <desc>Trapped inside the haunted ruins of Heavenly Host Elementary School, a group of students must survive terrifying spirits and uncover the truth behind the cursed school. Native ARM64 PortMaster port.</desc>
+    <releasedate>20211020T000000</releasedate>
+    <developer>Team GrisGris / MAGES.</developer>
+    <publisher>XSEED Games / Marvelous</publisher>
+    <genre>Adventure</genre>
+    <image>./corpseparty/screenshot.jpg</image>
+  </game>
+</gameList>
