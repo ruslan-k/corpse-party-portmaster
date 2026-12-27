@@ -11,7 +11,7 @@
     "porter": [
       "ruslan-k"
     ],
-    "desc": "Explore the haunted halls of Heavenly Host Elementary School in this enhanced horror adventure. Native ARM64 port via portmaster-unity (Unity 2020.3 Mono + OpenGL ES 3.00) supporting both 16:9 handhelds (Anbernic RG Vita PRO / ROCKNIX) and 4:3 1 GB handhelds (R36S / Arch-R).",
+    "desc": "Explore the haunted halls of Heavenly Host Elementary School in this enhanced horror adventure. Native ARM64 port via portmaster-unity (Unity 2020.3 Mono + OpenGL ES 3.00) supporting 16:9 handhelds (Anbernic RG Vita PRO / ROCKNIX, TrimUI Smart Pro S / spruceOS) and 4:3 1 GB handhelds (R36S / Arch-R).",
     "desc_md": null,
     "inst": "Build from your GOG Windows copy of Corpse Party (2021) using build.sh and copy Corpse Party.sh + corpseparty/ to your ports directory.",
     "inst_md": null,

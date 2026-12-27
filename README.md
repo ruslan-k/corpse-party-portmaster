@@ -2,8 +2,9 @@
 
 Native 64-bit ARM (`aarch64`) Linux PortMaster port of **Corpse Party (2021)** (Team GrisGris / MAGES. / XSEED Games, GOG Windows build `v2021-10-20 (64bit) (50882)`, Unity `2020.3.14f1` Mono) built on top of [`wild1walker/portmaster-unity`](https://github.com/wild1walker/portmaster-unity).
 
-Targeted and QA-verified on **both**:
+Targeted and QA-verified on **three** handheld profiles:
 - **Anbernic RG Vita PRO** (RK3576, Mali-G52 MC3, 1920×1080 60 Hz OLED, 4 GB RAM, ROCKNIX Wayland/Sway)
+- **TrimUI Smart Pro S** (Allwinner A523, Mali-G57 MC1, 1280×720 60 Hz KMSDRM, 1 GB RAM + ZRAM, spruceOS 4.7.0)
 - **R36S** (RK3326, Mali-G31 MP2, 640×480 4:3 letterboxed to 640×360 16:9, 1 GB RAM, Arch-R)
 
 > **No game assets or proprietary engine binaries are included in this repository.**
@@ -30,23 +31,24 @@ Targeted and QA-verified on **both**:
   - Remaps all `PC_XBOX_1P_*` legacy `InputManager` entries to Android `ua_host` axes/buttons (`PC_XBOX_1P_LKey_Vertical: invert=False` to match `PadInputCTRL.Get_Button2`'s internal `16↔29 / 17↔28` inversion on Android `AXIS_HAT_Y`), stubs `PadInputCTRL.Call_KeyboardUpdate()` against gamepad-to-keyboard synthesis, and fixes separate Android `LT`/`RT` trigger axes in `Call_JoystickUpdate()`.
   - Enables mobile 4-tap `BloomRenderer.fastMode`, disables `m_Camera.allowMSAA`, pins PPv2 `Dithering` index `0`, and disables `Log`/`Warning` stack-trace unwinding.
 - **Adaptive Launcher (`portmaster/Corpse Party.sh`, `portmaster/corpseparty/port.env`):**
-  - Automatically selects `UA_ASPECT=16:9` + `UA_RENDER_SIZE=640x360` on `<= 800 px` 4:3 panels (R36S) and `UA_RENDER_SIZE=1280x720` (GPU-scaled to 1080p) + RK3576 A72 thread affinity on 16:9 high-res handhelds (RG Vita PRO).
+  - Automatically selects `UA_ASPECT=16:9` + `UA_RENDER_SIZE=640x360` on `<= 800 px` 4:3 panels (R36S) and native `UA_RENDER_SIZE=1280x720` on 16:9 handhelds (TrimUI Smart Pro S native 720p KMSDRM; RG Vita PRO GPU-scaled to 1080p Wayland + RK3576 A72 thread affinity).
+  - Supports spruceOS PortMaster lookup (`/mnt/SDCARD/Persistent/portmaster/PortMaster`) and includes a surgical spruceOS ALSA speaker guard (`AUDIODEV=plughw:0,0` when `~/.asoundrc` points `spruce_speaker` to an undefined `Playback` alias, without touching Bluetooth `spruce_bt` or USB `spruce_usb`).
   - Guards against empty stub `/tmp/gamecontrollerdb.txt` files on Arch-R by falling back to `$controlfolder/gamecontrollerdb.txt`.
 
 ---
 
 ## Verified QA Metrics (`portmaster-bench`)
 
-| Metric | Anbernic RG Vita PRO (`rgvitapro-rocknix`) | R36S (`r36s-archr`) |
-|---|---|---|
-| Display / Render Resolution | `1280×720` → `1920×1080` (`viewport_warning: null`) | `640×360` (16:9) → `640×480` (`[0,60,640,420]`, `viewport_warning: null`) |
-| Static Lint (`pm_lint_port`) | `ok: true`, **0 errors** (6 ARM64 ELFs) | `ok: true`, **0 errors** (6 ARM64 ELFs) |
-| Shader Validation (`malioc`) | Mali-G52: **24/24 OK, 0 errors**, 0 heavy/spilling | Mali-G31: **24/24 OK, 0 errors**, 0 heavy/spilling |
-| Gameplay FPS (QEMU TCG `fps_hud`) | **66.9 avg** (52.4 p1_low / 71.5 max; session 68.9 avg) | **24.5 avg** (17.9 min / 30.4 max; menu peak 43.0) |
-| Audio (BGM + SE + JP Voice + OP) | ALSA `RUNNING`, `-21` to `-39 dBFS`, **0 dropouts** | ALSA `RUNNING`, `-21` to `-38 dBFS`, **0 dropouts** |
-| Memory Footprint (`ua_host` RSS) | **`263–295 MB`** (`~2.5 GB` free, `0 MB` swap) | **`169–267 MB`** (`240–269 MB` free, `0` OOM kills) |
-| Saves & Relaunch Persistence | `CPSYSTEM.bin`, `RepeatedFear.ini`, `CPTEMP1.bin` (`657 KB`) verified via `Resume` after relaunch; **0 `$HOME` leaks**, `hotkey_exit_ok: true` | `CPSYSTEM.bin`, `RepeatedFear.ini`, `CPTEMP1.bin` (`657 KB`) verified via `Resume` after relaunch; **0 `$HOME` leaks**, `pre_relaunch_hotkey_exit_ok: true` |
-| Packaged Port Footprint | **`2.1 GB`** (`1.53 GB` APK + `530 MB` loose `StreamingAssets/` + `30 MB` ARM64 runtime) | Same universal package (`2.1 GB`) |
+| Metric | Anbernic RG Vita PRO (`rgvitapro-rocknix`) | TrimUI Smart Pro S (`tsps-spruce`, 1:1 calibrated) | R36S (`r36s-archr`) |
+|---|---|---|---|
+| Display / Render Resolution | `1280×720` → `1920×1080` (`viewport_warning: null`) | Native `1280×720` KMSDRM (`[0,0,1280,720]`, `viewport_warning: null`) | `640×360` (16:9) → `640×480` (`[0,60,640,420]`, `viewport_warning: null`) |
+| Static Lint (`pm_lint_port`) | `ok: true`, **0 errors** (6 ARM64 ELFs, `glibc ≤ 2.30`) | `ok: true`, **0 errors** (6 ARM64 ELFs, `glibc ≤ 2.30 ≤ 2.38`) | `ok: true`, **0 errors** (6 ARM64 ELFs, `glibc ≤ 2.30`) |
+| Shader Validation (`malioc`) | Mali-G52: **24/24 OK, 0 errors**, 0 heavy/spilling | GLES 3.00 / Mali-G57: **0 shader errors**, 0 heavy/spilling | Mali-G31: **24/24 OK, 0 errors**, 0 heavy/spilling |
+| Gameplay FPS (`fps_hud` / `UA_FPS`) | **66.9 avg** (52.4 p1_low / 71.5 max; session 68.9 avg) | **59.8 avg** (`59.8–60.2` classroom/hallway, `p50 16.4–16.8 ms`, 0 hitches; session 56.8 avg) | **24.5 avg** (17.9 min / 30.4 max; menu peak 43.0) |
+| Audio (BGM + SE + JP Voice + OP) | ALSA `RUNNING`, `-21` to `-39 dBFS`, **0 dropouts** | ALSA `RUNNING` 48 kHz, `-25` to `-39 dBFS`, **0 dropouts** (steady play & teardown) | ALSA `RUNNING`, `-21` to `-38 dBFS`, **0 dropouts** |
+| Memory Footprint (`ua_host` RSS) | **`263–295 MB`** (`~2.5 GB` free, `0 MB` swap) | **`263–274 MB`** (`222–225 MB` free, `8 MB` zRAM, `0` OOM kills, PSI `0.00`) | **`169–267 MB`** (`240–269 MB` free, `0` OOM kills) |
+| Saves & Relaunch Persistence | `CPSYSTEM.bin`, `RepeatedFear.ini`, `CPTEMP1.bin` (`657 KB`) verified via `Resume` after relaunch; **0 `$HOME` leaks**, `hotkey_exit_ok: true` | `CPSYSTEM.bin`, `RepeatedFear.ini`, `CPTEMP1.bin` (`657 KB`) verified via `Resume` after relaunch; **0 `$HOME` leaks**, `hotkey_exit_ok: true` | `CPSYSTEM.bin`, `RepeatedFear.ini`, `CPTEMP1.bin` (`657 KB`) verified via `Resume` after relaunch; **0 `$HOME` leaks**, `pre_relaunch_hotkey_exit_ok: true` |
+| Packaged Port Footprint | **`2.1 GB`** (`1.53 GB` APK + `530 MB` loose `StreamingAssets/` + `30 MB` ARM64 runtime) | Same universal package (`2.1 GB`) | Same universal package (`2.1 GB`) |
 
 ---
 
@@ -78,13 +80,13 @@ Targeted and QA-verified on **both**:
 
    (`build.sh` automatically clones `portmaster-unity`, converts DX11 shaders and 2,692 textures to ASTC, downscales `LinuxOP`/`LinuxOPEn` to dual-track 540p VP8, patches `globalgamemanagers` + Managed DLLs, fetches Unity `2020.3.14f1` Android player, packs `corpseparty.apk` + loose `StreamingAssets`, and re-chunks/streams the audio AssetBundles into `out/portmaster/`.)
 
-3. Copy `out/portmaster/Corpse Party.sh` and `out/portmaster/corpseparty/` into your handheld's `ports/` folder (e.g. `/storage/roms/ports/` on ROCKNIX or Arch-R).
+3. Copy `out/portmaster/Corpse Party.sh` and `out/portmaster/corpseparty/` into your handheld's `ports/` folder (e.g. `/storage/roms/ports/` on ROCKNIX / Arch-R, or `/mnt/SDCARD/Roms/ports/` on TrimUI Smart Pro S spruceOS).
 
 ---
 
 ## Controls
 
-| Action | Xbox Layout (RG Vita PRO) | Nintendo Layout (R36S) |
+| Action | Xbox Layout (RG Vita PRO) | Nintendo Layout (R36S / TrimUI Smart Pro S) |
 |---|---|---|
 | Move / Menu Navigation | D-Pad / Left Stick | D-Pad / Left Stick |
 | Confirm / Check / Next Dialogue | `A` (South) | `B` (South) |
@@ -99,11 +101,11 @@ Targeted and QA-verified on **both**:
 
 ## Runtime Configuration (`corpseparty/port.env`)
 
-- **Auto Resolution & Aspect:** Detects `$DISPLAY_WIDTH`: on `<= 800 px` panels (R36S `640×480`), sets `UA_ASPECT=16:9` and `UA_RENDER_SIZE=640x360`; on larger 16:9 panels (RG Vita PRO `1920×1080`), sets `UA_RENDER_SIZE=1280x720` (GPU-scaled to 1080p).
+- **Auto Resolution & Aspect:** Detects `$DISPLAY_WIDTH`: on `<= 800 px` panels (R36S `640×480`), sets `UA_ASPECT=16:9` and `UA_RENDER_SIZE=640x360`; on larger 16:9 panels (TrimUI Smart Pro S native `1280×720` KMSDRM, RG Vita PRO `1920×1080` Wayland), sets `UA_RENDER_SIZE=1280x720`.
 - `UA_FRAME_RATE=desktop` — Respects the game's VSync / 60 FPS pacing cleanly.
-- `UA_PRESENT_THREAD=1`, `UA_GL_ARENA_MB=16`, `UA_GL_MEMO=0` — Dedicated Wayland presentation thread and 16 MB GLES3 vertex arena.
+- `UA_PRESENT_THREAD=1`, `UA_GL_ARENA_MB=16`, `UA_GL_MEMO=0` — Dedicated presentation thread (Wayland & KMSDRM) and 16 MB GLES3 vertex arena.
 - `UA_IDLE_FPS=20:60` — Drops to 20 FPS after 60 s idle and wakes on the first input frame.
-- `UA_AFFINITY` — On 8-core RK3576 (`4×A53` + `4×A72`), pins hot Unity, job, Mali, present, and video decoder threads to the A72 cores (`4-7`).
+- `UA_AFFINITY` — On 8-core big.LITTLE SoCs (RK3576 `4×A53` + `4×A72`; Allwinner A523 8-core mode `4×1.4 GHz` + `4×2.0 GHz`), pins hot Unity, job, Mali, present, and video decoder threads to cores `4-7`.
 - `UA_MONO64_ASSEMBLIES=scripting` — Loads only `ScriptingAssemblies.json` at startup.
 - `UA_FPS=0` — Set to `1` or `5` to log FPS and frame-time telemetry in `corpseparty/log.txt`.
 

@@ -11,6 +11,8 @@ elif [ -d "$HOME/.config/PortMaster/" ]; then
   controlfolder="$HOME/.config/PortMaster"
 elif [ -d "$XDG_DATA_HOME/PortMaster/" ]; then
   controlfolder="$XDG_DATA_HOME/PortMaster"
+elif [ -d "/mnt/SDCARD/Persistent/portmaster/PortMaster/" ]; then
+  controlfolder="/mnt/SDCARD/Persistent/portmaster/PortMaster"
 else
   controlfolder="/roms/ports/PortMaster"
 fi
@@ -72,8 +74,19 @@ export UA_GL_ARENA=1
 export UA_PAD_NAME="${UA_PAD_NAME:-Xbox Wireless Controller}"
 export UA_TOUCH="${UA_TOUCH:-0}"
 
-# Load per-game runtime overrides (adapts to 4:3 R36S vs 16:9 RG Vita PRO)
+# Load per-game runtime overrides (adapts to 4:3 R36S vs 16:9 RG Vita PRO / TSPS)
 [ -f "$GAMEDIR/port.env" ] && source "$GAMEDIR/port.env"
+
+# spruceOS ALSA guard (e.g. TrimUI Smart Pro S): if default speaker PCM points to an undefined
+# "Playback" alias (missing /etc/asound.conf), route SDL2 ALSA directly to plughw:0,0 without
+# interfering with Bluetooth (spruce_bt) or USB audio (spruce_usb).
+if [ -z "${AUDIODEV:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -f "${HOME:-}/.asoundrc" ]; then
+  if grep -q 'pcm\.!default.*"spruce_speaker"' "$HOME/.asoundrc" 2>/dev/null \
+     && grep -q 'playback\.pcm "Playback"' "$HOME/.asoundrc" 2>/dev/null \
+     && ! grep -qs 'pcm\.Playback' /etc/asound.conf /usr/etc/asound.conf "$HOME/.asoundrc" 2>/dev/null; then
+    export AUDIODEV="plughw:0,0"
+  fi
+fi
 
 # Strip stale desktop resolution keys from PlayerPrefs when UA_RENDER_SIZE is active
 if [ -n "${UA_RENDER_SIZE:-}" ] && [ -d "$GAMEDIR/data/shared_prefs" ]; then
